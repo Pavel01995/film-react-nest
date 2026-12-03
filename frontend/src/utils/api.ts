@@ -62,7 +62,7 @@ export type ApiListResponse<Type> = {
     items: Type[];
 };
 
-export interface Movie {
+export interface Movie { 
     id: string;
     rating: number;
     director: string;
