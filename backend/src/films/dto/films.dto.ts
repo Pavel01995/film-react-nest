@@ -14,6 +14,7 @@ export class FilmDto {
   about: string;
   description: string;
   image: string;
+  cover: string;
 }
 
 export class FilmScheduleDto {

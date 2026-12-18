@@ -18,6 +18,7 @@ export class FilmsService {
       about: film.about,
       description: film.description,
       image: film.image,
+      cover: film.cover
     }));
 
     return {
