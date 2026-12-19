@@ -30,12 +30,12 @@ import { FilmRepository } from './repository/film.repository';
           throw new Error(`Expected DATABASE_DRIVER=postgres, got ${driver}`);
         }
         return {
-          type: 'postgres',
-          host: 'localhost',
-          port: 5432,
+          type: driver,
+          host: configService.get<string>('DATABASE_HOST'),
+          port: Number(configService.get<string>('DATABASE_PORT')),
+          database: configService.get<string>('DATABASE_NAME'),
           username: configService.get<string>('DATABASE_USERNAME'),
           password: configService.get<string>('DATABASE_PASSWORD'),
-          database: 'films',
           entities: [Film, Schedule],
           synchronize: false,
         };
