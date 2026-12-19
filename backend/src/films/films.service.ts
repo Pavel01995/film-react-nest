@@ -13,12 +13,12 @@ export class FilmsService {
       id: film.id,
       rating: film.rating,
       director: film.director,
-      tags: film.tags,
+      tags: film.tags ? film.tags.split(',').filter(Boolean) : [],
       title: film.title,
       about: film.about,
       description: film.description,
       image: film.image,
-      cover: film.cover
+      cover: film.cover,
     }));
 
     return {
@@ -40,7 +40,7 @@ export class FilmsService {
       rows: item.rows,
       seats: item.seats,
       price: item.price,
-      taken: item.taken ?? [],
+      taken: item.taken ? item.taken.split(',').filter(Boolean) : [],
     }));
 
     return {

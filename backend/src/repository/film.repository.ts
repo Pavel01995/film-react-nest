@@ -1,41 +1,70 @@
 import { Injectable } from '@nestjs/common';
-import { Film, Schedule } from './film.schema';
-import { InjectModel } from '@nestjs/mongoose';
-import { Model } from 'mongoose';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Repository } from 'typeorm';
+import { Film } from '../films/entities/film.entity';
+import { Schedule } from '../films/entities/schedule.entity';
+
+export interface FilmsRepository {
+  findAll(): Promise<Film[]>;
+  findScheduleByFilmId(id: string): Promise<Schedule[] | null>;
+  orderFilmSchedule(
+    filmId: string,
+    scheduleId: string,
+    seats: string[],
+  ): Promise<boolean>;
+}
 
 @Injectable()
-export class FilmRepository {
+export class FilmRepository implements FilmsRepository {
   constructor(
-    @InjectModel(Film.name) private readonly filmModel: Model<Film>,
+    @InjectRepository(Film)
+    private readonly filmRepo: Repository<Film>,
+    @InjectRepository(Schedule)
+    private readonly scheduleRepo: Repository<Schedule>,
   ) {}
+
   async findAll(): Promise<Film[]> {
-    return this.filmModel.find().exec();
+    return this.filmRepo.find({
+      relations: { schedules: true },
+    });
   }
+
   async findScheduleByFilmId(id: string): Promise<Schedule[] | null> {
-    const film = await this.filmModel.findOne({ id }).exec();
-    return film?.schedule || null;
+    const film = await this.filmRepo.findOne({
+      where: { id },
+      relations: { schedules: true },
+    });
+    return film?.schedules ?? null;
   }
+
   async orderFilmSchedule(
     filmId: string,
     scheduleId: string,
     seats: string[],
   ): Promise<boolean> {
-    const film = await this.filmModel.findOne({ id: filmId }).exec();
-    const session = film?.schedule?.find((s) => s.id === scheduleId);
-
-    if (!session) {
+    const hasDuplicate = new Set(seats).size !== seats.length;
+    if (seats.length === 0 || hasDuplicate) {
       return false;
     }
 
-    const takenSet = new Set(session.taken);
-    const seatsTaken = seats.some((seat) => takenSet.has(seat));
-    const hasDublicate = new Set(seats).size !== seats.length;
-    if (seatsTaken || hasDublicate) {
+    const schedule = await this.scheduleRepo.findOne({
+      where: { id: scheduleId, filmId },
+    });
+    if (!schedule) {
       return false;
     }
-    session.taken.push(...seats);
-    film.markModified('schedule');
-    await film.save();
+
+    const takenList = schedule.taken
+      ? schedule.taken.split(',').filter(Boolean)
+      : [];
+    const takenSet = new Set(takenList);
+
+    if (seats.some((seat) => takenSet.has(seat))) {
+      return false;
+    }
+
+    schedule.taken = [...takenList, ...seats].join(',');
+    await this.scheduleRepo.save(schedule);
     return true;
   }
 }
