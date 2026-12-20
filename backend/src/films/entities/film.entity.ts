@@ -12,7 +12,7 @@ export class Film {
   @Column({ type: 'varchar' })
   director: string;
 
-  @Column({ type: 'text' })
+  @Column({ type: 'text', array: true })
   tags: string[];
 
   @Column({ type: 'varchar' })
