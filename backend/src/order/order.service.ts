@@ -16,7 +16,7 @@ export class OrderService {
     );
 
     const scheduleList = await this.filmRepository.findScheduleByFilmId(filmId);
-    if (!scheduleList || scheduleList.length === 0) {                                  
+    if (!scheduleList || scheduleList.length === 0) {
       throw new NotFoundException('Фильм или расписание не найдены');
     }
 
